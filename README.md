@@ -62,7 +62,7 @@ Browser A ◀════════ WebRTC audio, peer-to-peer (STUN stun.l.go
 
 The trained checkpoints (about 1.4 GB) are **not in this repository**. They are hosted on Google Drive:
 
-<https://drive.google.com/drive/folders/1hf0jAxRsr2JDW-1XxtsTCmHINZLyTpAt?usp=sharing>
+<https://drive.google.com/drive/u/1/folders/1hf0jAxRsr2JDW-1XxtsTCmHlNZLyTpAt>
 
 Download them into `ml-service/models/` before running `ml-service`. That is where `app.py` loads them from; to keep
 them somewhere else, set `KAJCALL_MODELS_DIR` to that folder. The folder is git-ignored, along with `*.joblib`,
