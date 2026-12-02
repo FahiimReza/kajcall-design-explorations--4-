@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes kaj-ping {
+  0% {
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes kaj-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+@keyframes kaj-eq {
+  0%, 100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes kaj-stripe {
+  to {
+    background-position: 24px 0;
+  }
+}
+
+@keyframes kaj-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes kaj-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes kaj-orbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes kaj-ripple {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- Dhaka Dispatch Radar · Leaflet (OpenStreetMap / CARTO dark) ---- */
+@keyframes kaj-pop {
+  0% {
+    transform: scale(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kaj-leaflet.leaflet-container {
+  background: #0b1013;
+  font-family: 'DM Sans', 'Hind Siliguri', system-ui, sans-serif;
+  outline: none;
+}
+
+.kaj-leaflet .kaj-marker {
+  background: transparent;
+  border: none;
+}
+
+.kaj-leaflet .leaflet-control-attribution {
+  background: rgba(11, 16, 19, 0.72) !important;
+  color: #64748b;
+  font-size: 9px;
+  line-height: 14px;
+  padding: 0 6px;
+  border-top-left-radius: 6px;
+}
+
+.kaj-leaflet .leaflet-control-attribution a {
+  color: #94a3b8;
+}
+
+.kaj-leaflet .leaflet-bar {
+  border: 1px solid #222d33 !important;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+.kaj-leaflet .leaflet-bar a {
+  background: #111619;
+  color: #cbd5e1;
+  border-bottom-color: #222d33;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+}
+
+.kaj-leaflet .leaflet-bar a:hover {
+  background: #1e272e;
+  color: #ffffff;
+}
+
+.kaj-leaflet .leaflet-control-zoom {
+  margin-bottom: 22px !important;
+  margin-right: 10px !important;
+}
+
+/* OSM raster tiles → dark map that matches the #0B0D12 UI (tile layer only, not markers). */
+.kaj-leaflet .kaj-dark-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.82) contrast(0.92) saturate(0.55);
+}

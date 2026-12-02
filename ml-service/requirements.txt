@@ -1,0 +1,29 @@
+# KajCall ML inference service (FastAPI, port 8001)
+# Python 3.12 recommended. The .joblib checkpoints were pickled with
+# scikit-learn 1.9.1 + pandas 3.x — keep these pins or unpickling fails
+# (pandas StringDtype arrays / sklearn InconsistentVersionWarning).
+#
+# GPU (RTX / CUDA 12.1) torch — install first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+# CPU-only torch also works (just slower Whisper):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+numpy>=1.26,<3
+pandas==3.1.1
+scikit-learn==1.9.1
+scipy>=1.13
+joblib>=1.4
+lightgbm>=4.5
+hmmlearn>=0.3
+transformers>=5.0
+tokenizers>=0.22
+safetensors>=0.4
+accelerate>=1.0
+soundfile>=0.12
+torch>=2.4
+imageio-ffmpeg>=0.5   # bundled ffmpeg binary: decodes browser WebM/Opus & MP4 when ffmpeg is not on PATH
+# Optional system ffmpeg (preferred when present on PATH):
+#   winget install Gyan.FFmpeg

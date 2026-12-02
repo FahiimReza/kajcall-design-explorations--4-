@@ -1,0 +1,6 @@
+{
+  "name": "KajCall Design Explorations",
+  "description": "Three interactive redesign concepts for KajCall Admin Live Monitor and Mobile Dialer & Worker SMS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

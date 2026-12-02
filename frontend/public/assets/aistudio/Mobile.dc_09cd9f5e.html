@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>E Mobile dialer and worker SMS</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Hind+Siliguri:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes ring{0%{transform:scale(.8);opacity:.7}100%{transform:scale(2.1);opacity:0}}
+@keyframes bar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes blink{50%{opacity:.35}}
+</style>
+</helmet>
+<div style="width:1080px;height:920px;box-sizing:border-box;background:#E9E3D3;display:flex;gap:44px;justify-content:center;align-items:center;font-family:'Hind Siliguri','Plus Jakarta Sans',system-ui,sans-serif;color:#1C2B25">
+
+  <!-- how to try -->
+  <div style="width:236px;display:flex;flex-direction:column;gap:12px">
+    <div style="font:800 13px 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;color:#00604A">TRY IT</div>
+    <div style="font-size:22px;font-weight:700;line-height:1.3">Dial like a real phone</div>
+    <div style="font-size:14.5px;line-height:1.55;color:#3C5148">Press Play, tap <b>1 2 7 2 4</b>, press the green button. A real call is voice only, so the phone shows no text. The worker's details arrive by SMS.</div>
+    <div style="font:800 12px 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;color:#00604A;margin-top:6px">VOICE TRACK · FOR PRESENTER</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{lines}}" as="l" hint-placeholder-count="4">
+        <div style="{{l.style}}"><span style="font:700 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:.06em;color:#00604A">{{l.who}}</span><br>{{l.text}}</div>
+      </sc-for>
+    </div>
+    <button onClick="{{doEnd}}" style="margin-top:4px;min-height:44px;border-radius:12px;border:1.5px solid #1C2B25;background:transparent;color:#1C2B25;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Restart demo</button>
+  </div>
+
+  <!-- interactive client phone -->
+  <div style="width:360px;height:780px;border-radius:48px;background:#101312;border:8px solid #1C2B25;box-sizing:border-box;display:flex;flex-direction:column;color:#EDF3F0;overflow:hidden;position:relative">
+
+    <sc-if value="{{isDial}}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;display:flex;flex-direction:column;padding:34px 22px 26px">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:18px;min-height:0">
+          <div style="font:500 14px 'Plus Jakarta Sans',sans-serif;color:#7FE0B5;min-height:20px">{{dialLabel}}</div>
+          <div style="{{digitStyle}}">{{digitText}}</div>
+          <div style="font-size:14px;color:{{hintColor}};min-height:20px;text-align:center">{{dialHint}}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;justify-items:center">
+          <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+            <button onClick="{{k.press}}" aria-label="{{k.k}}" style="width:76px;height:76px;border-radius:50%;border:0;background:#25302C;color:#EDF3F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer">
+              <span style="font:500 30px/1 'Plus Jakarta Sans',sans-serif">{{k.k}}</span>
+              <span style="font:600 9px 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em;color:#A5B5AD;min-height:11px;margin-top:2px">{{k.l}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;justify-items:center;align-items:center;margin-top:16px">
+          <span></span>
+          <button onClick="{{doCall}}" aria-label="Call" style="width:76px;height:76px;border-radius:50%;border:0;background:#2FBF71;color:#04281C;display:grid;place-items:center;cursor:pointer"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6a1 1 0 0 0-1 .25l-2.2 2.2a15 15 0 0 1-6.6-6.6l2.2-2.2a1 1 0 0 0 .25-1A11.4 11.4 0 0 1 8.5 4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3.5a1 1 0 0 0-1-1z"></path></svg></button>
+          <button onClick="{{doBack}}" aria-label="Delete digit" style="width:56px;height:56px;border-radius:50%;border:0;background:transparent;color:#A5B5AD;display:grid;place-items:center;cursor:pointer"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"></path><path d="m13 9 5 6M18 9l-5 6"></path></svg></button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isCalling}}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:70px 22px 40px">
+        <div style="position:relative;width:110px;height:110px;margin-top:20px">
+          <div style="position:absolute;inset:0;border-radius:50%;border:2px solid #34D399;animation:ring 1.6s ease-out infinite"></div>
+          <div style="position:absolute;inset:0;border-radius:50%;border:2px solid #34D399;animation:ring 1.6s ease-out .8s infinite"></div>
+          <div style="position:absolute;inset:0;border-radius:50%;background:#00604A;display:grid;place-items:center"><div style="width:34px;height:34px;border-radius:50%;background:#D7263D"></div></div>
+        </div>
+        <div style="font-size:28px;font-weight:700;margin-top:30px">কাজ কল হটলাইন</div>
+        <div style="font:500 18px 'Plus Jakarta Sans',sans-serif;color:#A5B5AD;margin-top:4px;letter-spacing:.06em">12724</div>
+        <div style="font-size:16px;color:#7FE0B5;margin-top:14px;animation:blink 1.2s infinite">কল হচ্ছে…</div>
+        <button onClick="{{doEnd}}" aria-label="Cancel call" style="margin-top:auto;width:72px;height:72px;border-radius:50%;border:0;background:#D7263D;color:#FFFFFF;display:grid;place-items:center;cursor:pointer"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c5-4 13-4 18 0l-3 3-3-2v-2a12 12 0 0 0-6 0v2l-3 2z"></path></svg></button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isIncall}}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:60px 22px 30px">
+        <div style="text-align:center">
+          <div style="font-size:26px;font-weight:700">কাজ কল হটলাইন</div>
+          <div style="font:600 16px 'Plus Jakarta Sans',sans-serif;color:#A5B5AD;margin-top:4px;letter-spacing:.04em">{{timer}}</div>
+        </div>
+        <div style="position:relative;width:120px;height:120px;margin-top:70px">
+          <div style="{{ring1}}"></div>
+          <div style="{{ring2}}"></div>
+          <div style="position:absolute;inset:0;border-radius:50%;background:#00604A;display:grid;place-items:center"><div style="width:38px;height:38px;border-radius:50%;background:#D7263D"></div></div>
+        </div>
+        <div style="margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:100%;justify-items:center">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#A5B5AD"><span style="width:60px;height:60px;border-radius:50%;background:#25302C;display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EDF3F0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>Mute</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#A5B5AD"><span style="width:60px;height:60px;border-radius:50%;background:#25302C;display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="#EDF3F0" aria-hidden="true"><circle cx="6" cy="6" r="1.6"></circle><circle cx="12" cy="6" r="1.6"></circle><circle cx="18" cy="6" r="1.6"></circle><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle><circle cx="6" cy="18" r="1.6"></circle><circle cx="12" cy="18" r="1.6"></circle><circle cx="18" cy="18" r="1.6"></circle></svg></span>Keypad</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#A5B5AD"><span style="width:60px;height:60px;border-radius:50%;background:#25302C;display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EDF3F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg></span>Speaker</div>
+        </div>
+        <button onClick="{{doEnd}}" aria-label="End call" style="margin-top:26px;width:72px;height:72px;border-radius:50%;border:0;background:#D7263D;color:#FFFFFF;display:grid;place-items:center;cursor:pointer"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c5-4 13-4 18 0l-3 3-3-2v-2a12 12 0 0 0-6 0v2l-3 2z"></path></svg></button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isMatched}}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:64px 18px 22px;background:linear-gradient(170deg,#0F2A21 0%,#101312 60%)">
+        <div style="font:500 15px 'Hind Siliguri',sans-serif;color:#B9CCC3">শনিবার, ২১ নভেম্বর</div>
+        <div style="font:600 76px/1.05 'Plus Jakarta Sans',sans-serif;letter-spacing:-0.02em;margin-top:2px">3:30</div>
+        <div style="width:100%;margin-top:40px;background:rgba(237,243,240,.94);color:#1C2B25;border-radius:20px;padding:14px 16px;box-sizing:border-box">
+          <div style="display:flex;align-items:center;gap:8px;font:600 12px 'Plus Jakarta Sans',sans-serif;color:#4A5F56">
+            <span style="width:20px;height:20px;border-radius:6px;background:#00604A;display:grid;place-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#D7263D"></span></span>
+            <span>KajCall</span><span style="margin-left:auto">এখন</span>
+          </div>
+          <div style="font-size:17px;line-height:1.5;margin-top:8px;font-weight:500">কাজকল: প্লাম্বার Rafiqul Islam আপনার কাজ নিয়েছেন। ফোন: 01711-234501। দূরত্ব ০.৬ কিমি, প্রায় ১০ মিনিটে পৌঁছাবেন।</div>
+        </div>
+        <div style="margin-top:auto;width:130px;height:5px;border-radius:99px;background:#EDF3F0;opacity:.7"></div>
+      </div>
+    </sc-if>
+  </div>
+
+  <!-- worker SMS phone -->
+  <div style="width:340px;height:760px;border-radius:44px;background:#F7F2E8;border:8px solid #1C2B25;box-sizing:border-box;padding:28px 20px;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #D9D0BC">
+      <div style="width:44px;height:44px;border-radius:50%;background:#00604A;display:grid;place-items:center"><div style="width:16px;height:16px;border-radius:50%;background:#D7263D"></div></div>
+      <div><div style="font-weight:700;font-size:17px">KajCall</div><div style="font-size:12.5px;color:#4A5F56;font-family:'Plus Jakarta Sans'">SMS · এখন · কর্মীর ফোন</div></div>
+    </div>
+    <div style="margin-top:20px;background:#FFFFFF;border-radius:20px 20px 20px 6px;padding:16px;font-size:17px;line-height:1.55;box-shadow:0 1px 0 #E6DECB">কাজকল: নতুন কাজ #J-1001 – প্লাম্বার, ধানমন্ডি থেকে ০.৬ কিমি দূরে। জরুরি! সময়: এখনই। নিতে রিপ্লাই দিন: YES J-1001</div>
+    <div style="margin-top:12px;font:500 12px 'Plus Jakarta Sans',sans-serif;color:#4A5F56">1 SMS · Unicode · 98 chars</div>
+    <div style="margin-top:auto;align-self:flex-end;background:#00604A;color:#FFFFFF;border-radius:20px 20px 6px 20px;padding:12px 18px;font:700 17px 'Plus Jakarta Sans',sans-serif">YES J-1001</div>
+    <div style="margin-top:8px;align-self:flex-end;font-size:12.5px;color:#00604A;font-weight:600">✓✓ পৌঁছেছে</div>
+    <div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:#DCEBE2;font-size:13.5px;color:#1C2B25">ক্লায়েন্টের নম্বর শুধু আপনি রাজি হলেই পাঠানো হয়।</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1080,"height":920}}'>
+const KEYS = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
+const HOTLINE = '12724';
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { digits: '', phase: 'dial', t: 0, err: false }; }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (this.state.phase === 'live' && this.state.t < 19) this.setState({ t: this.state.t + 1 });
+    }, 700);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  renderVals() {
+    const { digits, phase, t, err } = this.state;
+    const live = phase === 'live';
+    const isDial = !live, isCalling = live && t < 3, isIncall = live && t >= 3 && t < 19, isMatched = live && t >= 19;
+    const keys = KEYS.map((k) => ({ k: k[0], l: k[1], press: () => { if (this.state.phase === 'dial' && this.state.digits.length < 11) this.setState({ digits: this.state.digits + k[0], err: false }); } }));
+    const isHot = digits === HOTLINE;
+    const sec = Math.max(0, Math.round((t - 3) * 0.7));
+    const voice = live && t >= 3 && t < 19;
+    const ringBase = 'position:absolute;inset:0;border-radius:50%;border:2px solid #34D399;';
+    const ring1 = ringBase + (voice ? 'animation:ring 1.8s ease-out infinite' : 'opacity:0');
+    const ring2 = ringBase + (voice ? 'animation:ring 1.8s ease-out .9s infinite' : 'opacity:0');
+    const track = [[3, 'IVR', 'আসসালামু আলাইকুম, কাজকলে স্বাগতম। কী মিস্ত্রি লাগবে বলুন।'], [7, 'CALLER', 'ভাই আমাদের বাসার পাইপটা লিক করছে, একজন প্লাম্বার লাগবে'], [14, 'IVR', 'ধন্যবাদ। কাছের প্লাম্বারকে জানানো হচ্ছে। আপনি SMS পাবেন।'], [19, 'SMS', 'প্লাম্বারের নাম ও নম্বর SMS-এ আসে']];
+    let cur = -1;
+    track.forEach((l, i) => { if (live && t >= l[0]) cur = i; });
+    const lines = track.map((l, i) => ({ who: l[1], text: l[2], style: 'padding:8px 10px;border-radius:10px;font-size:13.5px;line-height:1.45;border:1.5px solid ' + (i === cur ? '#00604A;background:#FFFFFF' : 'transparent;opacity:.55') }));
+    return {
+      isDial, isCalling, isIncall, isMatched, keys, ring1, ring2, lines,
+      digitText: digits || ' ',
+      digitStyle: 'font:500 ' + (digits.length > 8 ? 32 : 42) + 'px/1.1 Plus Jakarta Sans,sans-serif;letter-spacing:.04em;min-height:46px;text-align:center;word-break:break-all',
+      dialLabel: isHot ? 'কাজ কল হটলাইন' : '',
+      dialHint: err ? 'নম্বরটি চালু নেই। 12724 ডায়াল করুন' : (digits ? '' : 'ডায়াল করুন 12724'),
+      hintColor: err ? '#FF8FA0' : '#8FA79C',
+      doCall: () => {
+        if (this.state.digits === HOTLINE) this.setState({ phase: 'live', t: 0, err: false });
+        else if (this.state.digits.length > 0) this.setState({ err: true });
+      },
+      doBack: () => this.setState({ digits: this.state.digits.slice(0, -1), err: false }),
+      doEnd: () => this.setState({ phase: 'dial', t: 0, digits: '', err: false }),
+      timer: '00:' + String(sec).padStart(2, '0')
+    };
+  }
+}
+</script>
+</body>
+</html>

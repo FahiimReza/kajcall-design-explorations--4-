@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>F Admin Live Monitor</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Hind+Siliguri:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes stripe{to{background-position:24px 0}}
+@keyframes ping{0%{transform:translate(-50%,-50%) scale(.6);opacity:.8}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes bar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+</style>
+</helmet>
+<div style="width:100%;min-height:1060px;box-sizing:border-box;background:#0A1110;color:#E6F1EC;font-family:Inter,'Hind Siliguri',system-ui,sans-serif">
+
+  <!-- top bar -->
+  <header style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:14px 28px;border-bottom:1px solid #1B2A25;background:#0D1614">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:36px;height:36px;border-radius:10px;background:#34D399;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#04281C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l3-8 4 16 3-8h5"></path></svg></div>
+      <div><div style="font-weight:700;font-size:17px;letter-spacing:-0.01em">KajCall <span style="font-family:'Hind Siliguri';color:#34D399;font-weight:500">কাজ কল</span> <span style="color:#8FA79C;font-weight:500">· Admin</span></div><div style="font-size:12px;color:#8FA79C">Live call monitor</div></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-left:12px">
+      <div style="padding:8px 14px;border-radius:10px;background:#0F1A17;border:1px solid #1B2A25"><div style="font-size:11px;color:#8FA79C">Calls in progress</div><div style="font:600 20px 'JetBrains Mono',monospace;color:#6EE7B7">{{k.active}}</div></div>
+      <div style="padding:8px 14px;border-radius:10px;background:#0F1A17;border:1px solid #1B2A25"><div style="font-size:11px;color:#8FA79C">Jobs matched today</div><div style="font:600 20px 'JetBrains Mono',monospace">{{k.matched}}</div></div>
+      <div style="padding:8px 14px;border-radius:10px;background:#0F1A17;border:1px solid #1B2A25"><div style="font-size:11px;color:#8FA79C">Avg time to first YES</div><div style="font:600 20px 'JetBrains Mono',monospace">41 s</div></div>
+      <div style="padding:8px 14px;border-radius:10px;background:#0F1A17;border:1px solid #1B2A25"><div style="font-size:11px;color:#8FA79C">Operator queue</div><div style="font:600 20px 'JetBrains Mono',monospace;color:#FBD36B">{{k.queue}}</div></div>
+      <div style="padding:8px 14px;border-radius:10px;background:#0F1A17;border:1px solid #1B2A25"><div style="font-size:11px;color:#8FA79C">Workers available</div><div style="font:600 20px 'JetBrains Mono',monospace">24 / 28</div></div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#102A20;border:1px solid #1E5A43;color:#6EE7B7;font-size:12px;font-weight:600"><span style="width:8px;height:8px;border-radius:50%;background:#34D399;animation:blink 1.2s infinite"></span>{{liveLabel}}</span>
+      <button onClick="{{togglePause}}" style="padding:8px 14px;border-radius:8px;border:1px solid #243630;background:transparent;color:#E6F1EC;font:600 12px Inter,sans-serif;min-height:36px">{{pauseLabel}}</button>
+    </div>
+  </header>
+
+  <div style="display:flex;flex-wrap:wrap;gap:20px;padding:22px 28px">
+
+    <!-- main column -->
+    <div style="flex:1 1 820px;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+      <!-- swimlanes -->
+      <section style="background:#0F1A17;border:1px solid #1B2A25;border-radius:14px;padding:18px;overflow-x:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-size:11px;letter-spacing:.08em;color:#8FA79C;font-weight:600">ALL LIVE CALLS · PIPELINE PER CALL</div>
+          <div style="font-size:12px;color:#8FA79C">Select a call to inspect it below</div>
+        </div>
+        <div style="min-width:860px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:grid;grid-template-columns:230px repeat(6,minmax(0,1fr));gap:8px;font:600 11px Inter,sans-serif;color:#8FA79C;letter-spacing:.04em">
+            <span>CALL</span><span>1 · CALL</span><span>2 · SPEECH→TEXT</span><span>3 · ML TRADE</span><span>4 · MATCH</span><span>5 · SMS</span><span>6 · CONNECT</span>
+          </div>
+          <sc-for list="{{calls}}" as="c" hint-placeholder-count="4">
+            <button onClick="{{c.pick}}" style="{{c.rowStyle}}">
+              <span style="display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0">
+                <span style="display:flex;gap:8px;align-items:center"><span style="font:600 13px 'JetBrains Mono',monospace">{{c.id}}</span><span style="{{c.langStyle}}">{{c.lang}}</span></span>
+                <span style="font-size:12px;color:#8FA79C">{{c.area}} · +880 1712-XXXXXX</span>
+                <span style="{{c.statusStyle}}">{{c.status}}</span>
+              </span>
+              <sc-for list="{{c.cells}}" as="z" hint-placeholder-count="6">
+                <span style="{{z.style}}"><span style="font-size:11px;{{z.lblStyle}}">{{z.l}}</span><span style="font-size:12.5px;font-weight:600;line-height:1.25">{{z.v}}</span></span>
+              </sc-for>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <!-- focused call -->
+      <section style="background:#0F1A17;border:1px solid #1B2A25;border-radius:14px;padding:20px">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px">
+          <div style="font-size:11px;letter-spacing:.08em;color:#8FA79C;font-weight:600">INSPECTING</div>
+          <div style="font:600 15px 'JetBrains Mono',monospace">{{f.id}}</div>
+          <span style="font-size:13px;color:#B9CCC3">{{f.area}} · {{f.lang}} · {{f.job}}</span>
+          <span style="margin-left:auto;font:12px 'JetBrains Mono',monospace;color:#6EE7B7">{{f.stage}}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:20px">
+          <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px">
+            <div style="background:#0B1411;border:1px solid #1B2A25;border-radius:12px;padding:16px">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+                <div style="display:flex;align-items:center;gap:3px;height:28px">
+                  <sc-for list="{{f.eq}}" as="q" hint-placeholder-count="10"><div style="{{q.style}}"></div></sc-for>
+                </div>
+                <span style="font-size:11px;letter-spacing:.08em;color:#8FA79C;font-weight:600">LIVE TRANSCRIPT</span>
+                <span style="margin-left:auto;font:11px 'JetBrains Mono',monospace;color:#8FA79C">{{f.asr}}</span>
+              </div>
+              <p style="margin:0;font-size:24px;line-height:1.5;font-weight:500;letter-spacing:-0.01em">
+                <sc-for list="{{f.words}}" as="w" hint-placeholder-count="10"><span style="{{w.style}}">{{w.w}} </span></sc-for>
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:16px">
+              <div style="flex:1 1 220px;background:#0B1411;border:1px solid #1B2A25;border-radius:12px;padding:16px">
+                <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:11px;letter-spacing:.08em;color:#8FA79C;font-weight:600">ML TRADE</span><span style="font:700 26px Inter,sans-serif;color:{{f.tc}}">{{f.confText}}</span></div>
+                <div style="font-size:15px;font-weight:600;margin:2px 0 12px">{{f.tradeText}}</div>
+                <div style="display:flex;flex-direction:column;gap:9px">
+                  <sc-for list="{{f.probs}}" as="p" hint-placeholder-count="4">
+                    <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:78px;color:#B9CCC3">{{p.l}}</span><div style="flex:1;height:7px;border-radius:99px;background:#17251F;overflow:hidden"><div style="{{p.bar}}"></div></div><span style="width:30px;text-align:right;font-family:'JetBrains Mono',monospace;color:#8FA79C">{{p.v}}</span></div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="flex:1 1 200px;background:#0B1411;border:1px solid #1B2A25;border-radius:12px;padding:16px">
+                <div style="font-size:11px;letter-spacing:.08em;color:#8FA79C;font-weight:600;margin-bottom:10px">CUES &amp; ENTITIES</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;min-height:28px">
+                  <sc-for list="{{f.cues}}" as="u" hint-placeholder-count="3"><span style="padding:4px 9px;border-radius:7px;background:#1A1608;border:1px solid #4A3A10;color:#FBD36B;font:12px 'JetBrains Mono',monospace">{{u}}</span></sc-for>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;font-size:12.5px">
+                  <div style="background:#142520;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#8FA79C">Urgency</div><div style="font-weight:600;margin-top:2px">{{f.urgency}}</div></div>
+                  <div style="background:#142520;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#8FA79C">When</div><div style="font-weight:600;margin-top:2px">{{f.when}}</div></div>
+                  <div style="background:#142520;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#8FA79C">Workers</div><div style="font-weight:600;margin-top:2px">{{f.qty}}</div></div>
+                  <div style="background:#142520;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#8FA79C">Area</div><div style="font-weight:600;margin-top:2px">{{f.area}}</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- map -->
+          <div style="flex:1 1 340px;min-width:0">
+            <div style="position:relative;height:330px;border-radius:12px;overflow:hidden;background-color:#0B1411;background-image:linear-gradient(#17251F 1px,transparent 1px),linear-gradient(90deg,#17251F 1px,transparent 1px);background-size:32px 32px;border:1px solid #1B2A25">
+              <div style="{{f.radiusStyle}}"></div>
+              <sc-for list="{{f.others}}" as="o" hint-placeholder-count="4"><div style="{{o.style}}"></div></sc-for>
+              <sc-for list="{{f.dots}}" as="d" hint-placeholder-count="3">
+                <div style="{{d.ringStyle}}"></div>
+                <div style="{{d.style}}">{{d.label}}</div>
+                <div style="{{d.nameStyle}}">{{d.name}}</div>
+              </sc-for>
+              <div style="position:absolute;left:50%;top:52%;width:22px;height:22px;border-radius:50%;background:#FF6B7F;border:3px solid #0B1411;transform:translate(-50%,-50%)"></div>
+              <div style="position:absolute;left:calc(50% + 16px);top:calc(52% - 8px);font:700 12px Inter,sans-serif;color:#FF8FA0">Client</div>
+              <div style="{{f.mapMsgStyle}}">{{f.mapMsg}}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:#8FA79C"><span>{{f.funnel}}</span><span style="font-family:'JetBrains Mono',monospace">{{f.strategy}}</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- right rail -->
+    <aside style="flex:0 0 340px;min-width:300px;display:flex;flex-direction:column;gap:20px">
+      <section style="background:#0F1A17;border:1px solid #1B2A25;border-radius:14px;padding:16px">
+        <div style="font-size:11px;letter-spacing:.08em;color:#8FA79C;font-weight:600;margin-bottom:12px">OPERATOR QUEUE</div>
+        <sc-for list="{{queue}}" as="q" hint-placeholder-count="1">
+          <div style="padding:12px;border-radius:10px;background:#241C0A;border:1px solid #6B5415">
+            <div style="display:flex;justify-content:space-between"><span style="font:600 13px 'JetBrains Mono',monospace">{{q.id}}</span><span style="font-size:12px;color:#FBD36B">{{q.conf}}</span></div>
+            <div style="font-size:15px;margin:8px 0">“{{q.text}}”</div>
+            <div style="font-size:12.5px;color:#C9B67A">Best guess: {{q.guess}}. Not sent to workers.</div>
+            <div style="display:flex;gap:8px;margin-top:10px"><button style="min-height:36px;padding:0 12px;border-radius:8px;border:0;background:#FBD36B;color:#1A1608;font:700 12px Inter,sans-serif">Assign {{q.guess}}</button><button style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #6B5415;background:transparent;color:#FBD36B;font:600 12px Inter,sans-serif">Ask client to repeat</button></div>
+          </div>
+        </sc-for>
+        <sc-if value="{{noQueue}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#8FA79C">Nothing waiting. Low-confidence calls appear here.</div></sc-if>
+      </section>
+
+      <section style="background:#070D0B;border:1px solid #1B2A25;border-radius:14px;overflow:hidden;flex:1">
+        <div style="padding:8px 14px;background:#0D1614;font:600 11px 'JetBrains Mono',monospace;color:#6EE7B7;letter-spacing:.06em">EVENT STREAM · ALL CALLS</div>
+        <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+          <sc-for list="{{log}}" as="e" hint-placeholder-count="8">
+            <div style="display:flex;gap:10px;font:12px/1.5 'JetBrains Mono',monospace;color:#B9CCC3">
+              <span style="color:#5E7F72;flex:none;width:44px">{{e.t}}</span>
+              <span style="{{e.tagStyle}}">{{e.id}}</span>
+              <span style="min-width:0">{{e.msg}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+const CYCLE = 30;
+const ENDS = [3, 9, 12, 16, 19, 24];
+const CALLS = [
+  { id: 'C-4021', job: 'J-1021', area: 'Banani', lang: 'Banglish', lc: '#2A2147', lt: '#C4B0FF', off: 0, asr: 94, low: false,
+    text: 'Bhai room er switchboard e spark kortese, urgent electrician lagbe', trade: 'Electrician', tc: '#FBD36B', conf: 93,
+    probs: [['Electrician', 93, '#FBD36B'], ['Plumber', 3, '#7DD3FC'], ['Painter', 2, '#C4B0FF'], ['Mason', 1, '#F59E0B']],
+    cues: ['switchboard', 'spark', 'electrician'], urgent: true, when: 'ASAP', qty: 1, pool: '28 → 6 → 3', acc: 1,
+    workers: [['Sohel Rana', 64, 34], ['Mizanur Rahman', 30, 68], ['Kamal Hossain', 74, 70]] },
+  { id: 'C-4022', job: 'J-1022', area: 'Dhanmondi', lang: 'Bangla', lc: '#16352A', lt: '#9FE5C6', off: 9, asr: 91, low: false,
+    text: 'ভাই আমাদের বাসার পাইপটা লিক করছে, একজন প্লাম্বার লাগবে', trade: 'Plumber', tc: '#7DD3FC', conf: 91,
+    probs: [['Plumber', 91, '#7DD3FC'], ['Electrician', 4, '#FBD36B'], ['Mason', 3, '#F59E0B'], ['Painter', 2, '#C4B0FF']],
+    cues: ['পাইপ', 'লিক', 'প্লাম্বার'], urgent: false, when: 'Flexible', qty: 1, pool: '28 → 6 → 3', acc: 1,
+    workers: [['Rafiqul Islam', 40, 38], ['Shahidul Haque', 68, 58], ['Karim Uddin', 28, 74]] },
+  { id: 'C-4023', job: 'J-1023', area: 'Gulshan', lang: 'English', lc: '#12304A', lt: '#9CCBF5', off: 17, asr: 96, low: false,
+    text: 'Need two general laborers in Gulshan for shifting furniture and loading boxes tomorrow morning', trade: 'General Labor', tc: '#FB923C', conf: 96,
+    probs: [['General Labor', 96, '#FB923C'], ['Mason', 2, '#F59E0B'], ['Painter', 1, '#C4B0FF'], ['Plumber', 1, '#7DD3FC']],
+    cues: ['laborers', 'shifting', 'furniture', 'loading'], urgent: false, when: 'Tomorrow morning', qty: 2, pool: '28 → 6 → 3', acc: 2,
+    workers: [['Faruk Ahmed', 58, 30], ['Hasan Mahmud', 34, 42], ['Billal Hossain', 72, 68]] },
+  { id: 'C-4024', job: 'J-1024', area: 'Mirpur', lang: 'Banglish', lc: '#2A2147', lt: '#C4B0FF', off: 4, asr: 78, low: true,
+    text: 'bhai deyal', trade: 'Painter', tc: '#FBD36B', conf: 38,
+    probs: [['Painter', 38, '#C4B0FF'], ['Mason', 24, '#F59E0B'], ['Plumber', 14, '#7DD3FC'], ['Electrician', 12, '#FBD36B']],
+    cues: ['deyal'], urgent: false, when: 'Flexible', qty: 1, pool: '—', acc: 0, workers: [] }
+];
+const OTHERS = [[12, 20], [86, 16], [88, 82], [10, 86]];
+const STAGES = ['Call', 'Speech to text', 'ML trade', 'Match', 'SMS', 'Connect'];
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tick: 14, sel: 0, paused: false }; }
+  componentDidMount() {
+    this.timer = setInterval(() => { if (!this.state.paused) this.setState({ tick: this.state.tick + 1 }); }, 900);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  tOf(c) { return (this.state.tick + c.off) % CYCLE; }
+  stageState(c, i, t) {
+    if (c.low && t >= 12) { if (i === 2) return 'halt'; if (i > 2) return 'lock'; }
+    if (t >= ENDS[i]) return 'done';
+    if (t >= (i ? ENDS[i - 1] : 0)) return 'active';
+    return 'idle';
+  }
+  stageText(c, i, st, t) {
+    const n = c.text.split(' ').length;
+    const shown = t < 3 ? 0 : t >= 9 ? n : Math.min(n, Math.floor((t - 3) / 6 * n) + 1);
+    const acc = c.workers.slice(0, c.acc).map((w) => w[0].split(' ')[0]).join(' + ');
+    if (st === 'idle') return '—';
+    if (st === 'lock') return 'Paused';
+    if (i === 0) return st === 'done' ? c.lang : 'Ringing';
+    if (i === 1) return st === 'done' ? n + ' words · ASR ' + c.asr + '%' : shown + ' / ' + n + ' words';
+    if (i === 2) return st === 'halt' ? 'Low ' + c.conf + '% · human review' : st === 'done' ? c.trade + ' ' + c.conf + '%' : 'Classifying';
+    if (i === 3) return st === 'done' ? '3 ranked · 5 km' : 'Searching';
+    if (i === 4) return st === 'done' ? '3 SMS delivered' : 'Sending';
+    return st === 'done' ? acc + ' YES' : 'Waiting for YES';
+  }
+
+  renderVals() {
+    const { tick, sel, paused } = this.state;
+    const calls = CALLS.map((c, ci) => {
+      const t = this.tOf(c);
+      const done = !c.low && t >= ENDS[5];
+      const halted = c.low && t >= 12;
+      const cells = STAGES.map((l, i) => {
+        const st = this.stageState(c, i, t);
+        const base = 'display:flex;flex-direction:column;gap:3px;justify-content:center;padding:8px 10px;border-radius:10px;min-height:62px;box-sizing:border-box;text-align:left;border:1px solid ';
+        const stylesBy = {
+          done: base + '#1E5A43;background:#12261E;color:#E6F1EC',
+          active: base + '#FBD36B;background:#241C0A repeating-linear-gradient(115deg,rgba(251,211,107,.12) 0 12px,transparent 12px 24px);background-size:24px 24px;animation:stripe .8s linear infinite;color:#FBD36B',
+          halt: base + '#FBD36B;background:#2E230A;color:#FBD36B',
+          lock: base + '#1B2A25;background:#0B1411;color:#5E7F72',
+          idle: base + '#17251F;background:#0B1411;color:#4D665B'
+        };
+        return { l: l === 'Speech to text' ? 'STT' : l, v: this.stageText(c, i, st, t), style: stylesBy[st], lblStyle: 'opacity:.7' };
+      });
+      const isSel = ci === sel;
+      return {
+        id: c.id, lang: c.lang, area: c.area,
+        langStyle: 'padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;background:' + c.lc + ';color:' + c.lt,
+        status: done ? 'COMPLETED' : halted ? 'NEEDS OPERATOR' : 'LIVE · ' + STAGES[Math.min(5, ENDS.findIndex((e) => t < e))],
+        statusStyle: 'font:600 11px Inter,sans-serif;letter-spacing:.04em;color:' + (done ? '#6EE7B7' : halted ? '#FBD36B' : '#9FB8AC'),
+        rowStyle: 'display:grid;grid-template-columns:230px repeat(6,minmax(0,1fr));gap:8px;align-items:stretch;width:100%;padding:8px;border-radius:12px;font-family:Inter,sans-serif;cursor:pointer;color:#E6F1EC;background:' + (isSel ? '#132720' : 'transparent') + ';border:1px solid ' + (isSel ? '#34D399' : '#1B2A25'),
+        cells, pick: () => this.setState({ sel: ci })
+      };
+    });
+
+    // focused call
+    const c = CALLS[sel], t = this.tOf(c), n = c.text.split(' ').length;
+    const shown = t < 3 ? 0 : t >= 9 ? n : Math.min(n, Math.floor((t - 3) / 6 * n) + 1);
+    const mlOn = t >= 9, matchOn = !c.low && t >= 12, smsOn = !c.low && t >= 16, yesOn = !c.low && t >= 19;
+    const speaking = t >= 1 && t < 9;
+    const clean = (w) => w.toLowerCase().replace(/[.,!?]/g, '');
+    const words = c.text.split(' ').map((w, i) => ({
+      w, style: 'transition:opacity .3s;opacity:' + (i < shown ? 1 : 0.15) + (mlOn && c.cues.includes(clean(w)) && !c.low ? ';background:rgba(251,191,36,.22);color:#FBD36B;border-radius:4px;padding:0 3px' : '')
+    }));
+    const eq = Array.from({ length: 10 }, (_, i) => ({ style: 'width:3px;height:26px;border-radius:2px;background:#34D399;transform-origin:center;' + (speaking ? 'animation:bar ' + (0.5 + (i % 4) * 0.15) + 's ease-in-out infinite;' : 'transform:scaleY(.2);opacity:.5;') }));
+    const probs = c.probs.map((p) => ({ l: p[0], v: mlOn ? p[1] + '%' : '–', bar: 'height:100%;border-radius:99px;background:' + p[2] + ';transition:width .9s ease;width:' + (mlOn ? p[1] : 0) + '%' }));
+    const accepted = (i) => yesOn && i < c.acc;
+    const dots = c.workers.map((w, i) => {
+      const vis = matchOn && t >= 12 + i;
+      const a = accepted(i);
+      return {
+        label: a ? '✓' : String(i + 1), name: vis ? w[0].split(' ')[0] : '',
+        style: 'position:absolute;left:' + w[1] + '%;top:' + w[2] + '%;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,sans-serif;color:#04281C;background:' + (a ? '#6EE7B7' : '#34D399') + ';transform:translate(-50%,-50%) scale(' + (vis ? 1 : 0) + ');transition:transform .4s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 0 ' + (a ? 4 : 0) + 'px rgba(110,231,183,.3)',
+        ringStyle: 'position:absolute;left:' + w[1] + '%;top:' + w[2] + '%;width:26px;height:26px;border-radius:50%;border:2px solid #34D399;pointer-events:none;' + (smsOn && !yesOn ? 'animation:ping 1.2s ease-out infinite' : 'opacity:0'),
+        nameStyle: 'position:absolute;left:' + w[1] + '%;top:calc(' + w[2] + '% + 16px);transform:translateX(-50%);font:600 11px Inter,sans-serif;color:#9FE5C6;white-space:nowrap;opacity:' + (vis ? 1 : 0) + ';transition:opacity .4s'
+      };
+    });
+    const others = OTHERS.map((o) => ({ style: 'position:absolute;left:' + o[0] + '%;top:' + o[1] + '%;width:8px;height:8px;border-radius:50%;background:#3A4F47;transform:translate(-50%,-50%);opacity:' + (matchOn || mlOn ? 1 : 0.4) }));
+    const stageIdx = c.low && t >= 12 ? 2 : Math.min(5, ENDS.findIndex((e) => t < e));
+    const f = {
+      id: c.id, job: c.job, area: c.area, lang: c.lang,
+      stage: (c.low && t >= 12) ? 'HALTED · human review' : (!c.low && t >= ENDS[5]) ? 'COMPLETED' : 'Stage ' + (stageIdx + 1) + ' · ' + STAGES[stageIdx],
+      asr: t >= 3 ? 'MultilingualAsrService · ASR ' + c.asr + '%' : 'connecting…',
+      words, eq, probs,
+      tc: mlOn ? c.tc : '#5E7F72', confText: mlOn ? c.conf + '%' : '…', tradeText: mlOn ? (c.low ? 'Best guess: ' + c.trade : c.trade) : 'Classifying…',
+      cues: mlOn ? c.cues : [],
+      urgency: mlOn ? (c.urgent ? 'Urgent' : 'Normal') : '…',
+      when: mlOn ? c.when : '…', qty: mlOn ? c.qty : '…',
+      radiusStyle: 'position:absolute;left:50%;top:52%;width:250px;height:250px;border-radius:50%;border:1.5px dashed #34D399;background:rgba(52,211,153,.07);transform:translate(-50%,-50%) scale(' + (mlOn && !c.low ? 1 : 0.2) + ');opacity:' + (mlOn && !c.low ? 1 : 0) + ';transition:all .7s ease',
+      others, dots,
+      mapMsg: c.low && t >= 12 ? 'Matching paused: waiting for an operator' : t < 9 ? 'Waiting for trade…' : !matchOn ? 'Searching nearby workers…' : yesOn ? 'First YES received' : smsOn ? 'SMS sent: waiting for replies' : 'Ranking workers',
+      mapMsgStyle: 'position:absolute;left:12px;bottom:10px;padding:5px 10px;border-radius:8px;background:rgba(7,13,11,.85);border:1px solid #1B2A25;font:600 12px Inter,sans-serif;color:' + (c.low && t >= 12 ? '#FBD36B' : '#9FE5C6'),
+      funnel: matchOn ? c.pool + ' workers (all → trade → in radius)' : 'Filters run after trade is known',
+      strategy: 'BalancedStrategy'
+    };
+
+    // event log across all calls
+    const evDefs = [[0, 'POST /api/v1/calls/inbound → 202'], [3, 'Speech-to-text finished'], [9, 'ML classified'], [12, 'findNearby ranked workers'], [16, 'JobMatchedEvent → SMS sent'], [19, 'Worker replied YES · job ACCEPTED']];
+    const evs = [];
+    CALLS.forEach((cc) => {
+      const tt = this.tOf(cc);
+      evDefs.forEach(([at, msg], i) => {
+        if (cc.low && i > 2) { if (i === 3 && tt >= 12) evs.push({ age: tt - 12, id: cc.id, msg: 'Confidence ' + cc.conf + '% below 50% → operator queue', warn: true }); return; }
+        const age = tt - at;
+        if (age < 0 || age > 12) return;
+        let m = msg;
+        if (i === 2) m = 'ML → ' + cc.trade + ' ' + cc.conf + '%';
+        if (i === 1) m = 'Transcript ready · ' + cc.lang;
+        if (i === 5) m = cc.workers.slice(0, cc.acc).map((w) => w[0].split(' ')[0]).join(' + ') + ' replied YES';
+        evs.push({ age, id: cc.id, msg: m, warn: false });
+      });
+    });
+    evs.sort((a, b) => a.age - b.age);
+    const log = evs.slice(0, 10).map((e) => ({ t: e.age === 0 ? 'now' : Math.round(e.age * 0.9) + 's', id: e.id.replace('C-', '#'), msg: e.msg, tagStyle: 'flex:none;color:' + (e.warn ? '#FBD36B' : '#7DD3FC') }));
+
+    const low = CALLS.filter((cc) => cc.low && this.tOf(cc) >= 12);
+    const queue = low.map((cc) => ({ id: cc.id, conf: 'Confidence ' + cc.conf + '%', text: cc.text, guess: cc.trade }));
+    const completed = CALLS.filter((cc) => !cc.low && this.tOf(cc) >= ENDS[5]).length;
+    const matchedBase = 47 + Math.floor(tick / CYCLE) * 3 + completed;
+    return {
+      calls, f, log, queue, noQueue: queue.length === 0,
+      k: { active: CALLS.length - completed, matched: matchedBase, queue: queue.length },
+      liveLabel: paused ? 'PAUSED' : 'LIVE · ' + (CALLS.length - completed) + ' calls',
+      pauseLabel: paused ? 'Resume live feed' : 'Pause live feed',
+      togglePause: () => this.setState({ paused: !this.state.paused })
+    };
+  }
+}
+</script>
+</body>
+</html>

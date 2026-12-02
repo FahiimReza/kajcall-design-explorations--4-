@@ -1,0 +1,62 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+Thumbs.db
+*.log
+.env*
+!.env.example
+
+# backend
+backend-spring/target/
+backend-spring/data/
+
+# ml-service
+ml-service/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ML model weights: hosted on Google Drive (see README "Model Weights"), never committed.
+# app.py loads from ml-service/models/ (or $KAJCALL_MODELS_DIR); both locations are ignored.
+ml-service/models/
+ml-service/kajcall_ml/models/
+*.joblib
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.gguf
+*.onnx
+*.pkl
+*.ckpt
+*.h5
+
+# local databases (H2 / SQLite)
+*.mv.db
+*.trace.db
+*.db
+*.sqlite
+*.sqlite3
+
+# secrets / keys
+*.pem
+*.key
+*.p12
+*.jks
+credentials*.json
+
+# IDE / editor / tool caches
+.idea/
+*.iml
+.vscode/
+.vite/
+*.tsbuildinfo
+.claude/settings.local.json
+
+# launcher state
+.kajcall-ports
+.kajcall-frontend-port
